@@ -1,0 +1,24 @@
+{
+  "name": "adsshare-tracking-sdk",
+  "version": "0.1.0",
+  "description": "AdsShare event tracking SDK for JavaScript (browser, React Native, Node)",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "files": [
+    "src"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
