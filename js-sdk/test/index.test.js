@@ -25,10 +25,24 @@ test('extractClickId reads the key from a query or referrer', () => {
   assert.equal(extractClickId('?utm_source=adsshare&clickId=abc123'), 'abc123');
   assert.equal(extractClickId('clickid=a%20b%2Fc&x=1'), 'a b/c');
   assert.equal(extractClickId('https://shop.example/p?x=1&click_id=zz#top', 'click_id'), 'zz');
+  assert.equal(extractClickId('clickId=cat123'), 'cat123');
+});
+
+test('extractClickId handles bare Play install referrers and omits a single leading c', () => {
+  assert.equal(extractClickId('abc123'), 'abc123');
+  assert.equal(extractClickId('cabc123'), 'abc123');
+  assert.equal(extractClickId('c12345'), '12345');
+  assert.equal(extractClickId('cc123'), 'c123');
+  assert.equal(extractClickId('c'), null);
+  assert.equal(extractClickId('c   '), null);
+  assert.equal(extractClickId('c%20%20'), null);
 });
 
 test('extractClickId returns null when there is no click id', () => {
   assert.equal(extractClickId('utm_source=google-play&utm_medium=organic'), null);
+  assert.equal(extractClickId('https://shop.example/p'), null);
+  assert.equal(extractClickId('https://shop.example/p#top'), null);
+  assert.equal(extractClickId('?debug'), null);
   assert.equal(extractClickId('clickId='), null);
   assert.equal(extractClickId(''), null);
   assert.equal(extractClickId(null), null);

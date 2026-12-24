@@ -10,13 +10,14 @@ internal object TrackingUrl {
 
     /**
      * Finds [key] in a Play install referrer such as `utm_source=x&clickId=abc123`.
-     * A referrer with no `key=value` pairs at all is taken to be the click id itself.
+     * A referrer with no `key=value` pairs at all is taken to be the click id itself,
+     * omitting a single leading `c` prefix if present (`c{clickId}` -> `{clickId}`).
      * Returns null when there is no click id (for example an organic install).
      */
     fun extractClickId(referrer: String?, key: String): String? {
         val raw = referrer?.trim().orEmpty()
         if (raw.isEmpty()) return null
-        if (!raw.contains('=')) return decode(raw).ifBlank { null }
+        if (!raw.contains('=')) return decode(raw).removePrefix("c").ifBlank { null }
 
         for (pair in raw.split('&')) {
             val separator = pair.indexOf('=')

@@ -47,12 +47,21 @@ JavaScript cannot read the Play Store install referrer itself. Read it with a na
 (for example `react-native-play-install-referrer`) and hand it over:
 
 ```js
-const clickId = AdsShare.extractClickId(installReferrer); // "utm_source=x&clickId=abc123" -> "abc123"
+// Supports both key=value referrers and bare c{clickId} referrers (omits single leading "c"):
+// "utm_source=x&clickId=abc123" -> "abc123"
+// "cabc123" -> "abc123"
+const clickId = AdsShare.extractClickId(installReferrer);
 AdsShare.init({ token: 'YOUR_TOKEN', clickId });
 ```
 
 There is no `localStorage` in React Native, so pass `clickId` on every app start
 (keep it in AsyncStorage after the first read).
+
+### Referrer & `c` prefix rules
+
+- **Play Store bare referrers (`referrer=c{click_id}`):** Google Play strips `referrer=` and passes a bare string (`"c12345"`, no `=`). `AdsShare.extractClickId` omits a **single** leading `c` (`"c12345"` → `"12345"`, `"cc123"` → `"c123"`, `"c"` → `null`).
+- **Website / `key=value` query params (`?clickId=...`):** `extractClickId` does **not** strip a leading `c` from `key=value` values, so a real click ID starting with `c` (e.g. `?clickId=cat123`) is preserved. If web campaigns ever add a `c` prefix to query params, update the `key=value` branch in `src/index.js`.
+- **Browser source:** `init()` reads `location.search` (the landing URL query string) and `localStorage`, **not** `document.referrer`. Full URLs without `?` or flags without `=` (e.g. `?debug`) return `null`.
 
 ## Behaviour
 

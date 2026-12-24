@@ -22,6 +22,15 @@ class TrackingUrlTest {
     }
 
     @Test
+    fun bareReferrerOmitsSingleLeadingC() {
+        assertEquals("abc123", TrackingUrl.extractClickId("cabc123", "clickId"))
+        assertEquals("12345", TrackingUrl.extractClickId("c12345", "clickId"))
+        assertEquals("c123", TrackingUrl.extractClickId("cc123", "clickId"))
+        assertNull(TrackingUrl.extractClickId("c", "clickId"))
+        assertNull(TrackingUrl.extractClickId("c   ", "clickId"))
+    }
+
+    @Test
     fun organicInstallHasNoClickId() {
         assertNull(TrackingUrl.extractClickId("utm_source=google-play&utm_medium=organic", "clickId"))
         assertNull(TrackingUrl.extractClickId("clickId=", "clickId"))

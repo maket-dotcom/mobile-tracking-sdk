@@ -8,7 +8,7 @@ https://visit.adsshare.in/api/event-conversion?clickId={clickId}&event={eventNam
 
 - `token` — given once in `AdsShare.init()`.
 - `event` — the string passed to `AdsShare.trackEvent()`.
-- `clickId` — read from the Play Store install referrer (key `clickId`) and saved on the device.
+- `clickId` — read once from the Play Store install referrer (`referrer=c{clickId}` with leading `c` omitted, bare `referrer={clickId}`, or `key=value` with default key `clickId`) and saved on the device.
 
 ## Usage
 
@@ -30,8 +30,16 @@ AdsShare.trackEvent("purchase") { success -> Log.d("App", "sent: $success") }
 The Play Store link of the campaign has to carry the click id in its referrer:
 
 ```
+https://play.google.com/store/apps/details?id=com.your.app&referrer=c{clickId}
+```
+
+Or as a `key=value` pair:
+
+```
 https://play.google.com/store/apps/details?id=com.your.app&referrer=clickId%3D{clickId}
 ```
+
+For bare referrers without `=`, a single leading `c` prefix is omitted automatically (`cabc123` → `abc123`, `cc123` → `c123`, `c` → `null`). `key=value` referrers (e.g. `clickId=cat123`) keep their value untouched without stripping `c`. Organic Play Store installs (`utm_source=google-play&utm_medium=organic`) contain `=` without the configured key and resolve to `null`.
 
 If the referrer uses another key, pass it: `AdsShare.init(this, "YOUR_TOKEN", referrerKey = "click_id")`.
 

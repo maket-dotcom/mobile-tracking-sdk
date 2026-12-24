@@ -19,7 +19,10 @@ export function getClickId(): string | null;
 /** Sets the click id by hand and saves it for later visits. */
 export function setClickId(clickId: string): void;
 
-/** Finds `key` in a query string or Play install referrer. */
+/**
+ * Finds `key` in a query string or Play install referrer.
+ * Bare referrers without `=` (e.g. `c{clickId}`) omit a single leading `c` prefix.
+ */
 export function extractClickId(query: string | null | undefined, key?: string): string | null;
 
 /** Builds the event-conversion URL. */

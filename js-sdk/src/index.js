@@ -17,22 +17,35 @@ let clickId = null;
 
 /**
  * Finds `key` in a query string or Play install referrer such as `utm_source=x&clickId=abc123`.
- * A leading `?` or a full URL is accepted. The key match ignores case.
+ * A leading `?` or a full URL is accepted, and the key match ignores case.
+ * A bare Play install referrer with no `key=value` pairs (and no URL/`?`/`#`) is taken to be
+ * the click id itself, omitting a single leading `c` prefix if present (`c{clickId}` -> `{clickId}`).
  * @returns {string|null} null when the key is missing or empty
  */
 export function extractClickId(query, key = DEFAULT_CLICK_ID_PARAM) {
-  if (typeof query !== 'string' || query === '') return null;
-  let raw = query;
-  const queryStart = raw.indexOf('?');
-  if (queryStart >= 0) raw = raw.slice(queryStart + 1);
+  if (typeof query !== 'string') return null;
+  const trimmed = query.trim();
+  if (trimmed === '') return null;
+
+  const queryStart = trimmed.indexOf('?');
+  let raw = queryStart >= 0 ? trimmed.slice(queryStart + 1) : trimmed;
   const hashStart = raw.indexOf('#');
   if (hashStart >= 0) raw = raw.slice(0, hashStart);
+
+  if (!raw.includes('=')) {
+    // Bare Play install referrer such as "cabc123" or "abc123" (not a URL or ?query).
+    if (queryStart >= 0 || hashStart >= 0 || trimmed.includes('://')) return null;
+    const decoded = decode(raw);
+    const stripped = decoded.startsWith('c') ? decoded.slice(1) : decoded;
+    return stripped.trim() ? stripped : null;
+  }
 
   for (const pair of raw.split('&')) {
     const separator = pair.indexOf('=');
     if (separator <= 0) continue;
     if (decode(pair.slice(0, separator)).toLowerCase() === key.toLowerCase()) {
-      return decode(pair.slice(separator + 1)) || null;
+      const value = decode(pair.slice(separator + 1));
+      return value.trim() ? value : null;
     }
   }
   return null;
